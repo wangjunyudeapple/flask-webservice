@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线计算器</title>
+    <style>
+        /* 重置样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 整体样式 */
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 计算器容器 */
+        .calculator-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        /* 标题样式 */
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 表单样式 */
+        .calculator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 输入组样式 */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* 数字输入框样式 */
+        .number-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .number-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 操作选择框样式 */
+        .operation-select {
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .operation-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* 计算按钮样式 */
+        .calculate-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 结果容器样式 */
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-title {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .expression {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        /* 错误信息样式 */
+        .error-message {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #d63031;
+            margin-top: 20px;
+        }
+
+        /* API信息样式 */
+        .api-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f4fd;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .api-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .calculator-container {
+                padding: 20px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .number-input, .operation-select {
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>🧮 在线计算器</h1>
+
+        <!-- 计算器表单 -->
+        <form class="calculator-form" action="/calculate" method="POST">
+            <div class="input-group">
+                <input type="number" name="num1" class="number-input" placeholder="输入第一个数字"
+                       step="any" value="{{ num1 or '' }}" required>
+
+                <select name="operation" class="operation-select" required>
+                    <option value="add" {% if operation == 'add' %}selected{% endif %}>➕ 加法</option>
+                    <option value="subtract" {% if operation == 'subtract' %}selected{% endif %}>➖ 减法</option>
+                    <option value="multiply" {% if operation == 'multiply' %}selected{% endif %}>✖️ 乘法</option>
+                    <option value="divide" {% if operation == 'divide' %}selected{% endif %}>➗ 除法</option>
+                    <option value="power" {% if operation == 'power' %}selected{% endif %}>⚡ 幂运算</option>
+                    <option value="sqrt" {% if operation == 'sqrt' %}selected{% endif %}>√ 开平方</option>
+                </select>
+
+                <input type="number" name="num2" class="number-input" placeholder="输入第二个数字"
+                       step="any" value="{{ num2 or '' }}" {% if operation != 'sqrt' %}required{% endif %}>
+            </div>
+
+            <button type="submit" class="calculate-btn">开始计算</button>
+        </form>
+
+        <!-- 错误信息显示 -->
+        {% if error %}
+        <div class="error-message">
+            ❌ {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- 结果显示 -->
+        {% if result is defined %}
+        <div class="result-container">
+            <div class="result-title">计算结果</div>
+            {% if expression %}
+            <div class="expression">{{ expression }} =</div>
+            {% endif %}
+            <div class="result-value">{{ result }}</div>
+        </div>
+        {% endif %}
+
+        <!-- API使用说明 -->
+        <div class="api-info">
+            <h3>💡 API 接口说明</h3>
+            <p>也可以通过JSON API调用计算功能：</p>
+            <pre style="background: white; padding: 10px; border-radius: 5px; margin-top: 10px; overflow-x: auto;">
+POST /api/calculate
+Content-Type: application/json
+
+{
+    "operation": "add",
+    "num1": 10,
+    "num2": 5
+}</pre>
+        </div>
+    </div>
+</body>
+</html>
